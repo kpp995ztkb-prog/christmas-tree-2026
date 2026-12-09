@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Camera, ChevronLeft, ChevronRight, Mic, PanelTop, Play, X } from 'lucide-react'
+import { Camera, ChevronLeft, ChevronRight, PanelTop, X } from 'lucide-react'
 import { ChristmasTree3D } from './ChristmasTree3D.jsx'
 import { HandTracker } from './HandTracker.jsx'
-import { filterMemories } from './treeMath.js'
 import './App.css'
 
 const url = p => import.meta.env.BASE_URL + p
@@ -287,48 +286,6 @@ function MonthlyNotebook({ month, items, spreadIndex, onSpread, onSelect, onClos
   )
 }
 
-function SearchOverlay({ query, matches, onSelect, onClose }) {
-  return (
-    <section
-      className="search-overlay"
-      aria-label="搜索结果"
-      onClick={e => {
-        if (e.currentTarget === e.target) onClose()
-      }}
-    >
-      {matches.length ? (
-        <div className="search-polaroid-grid">
-          {matches.slice(0, 8).map(item => (
-            <button
-              key={item.id}
-              type="button"
-              className="grid-polaroid"
-              onClick={e => {
-                const r = e.currentTarget.getBoundingClientRect()
-                onSelect(item, { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width })
-              }}
-            >
-              <div className="grid-polaroid-media">
-                <img draggable={false} src={url(item.src)} alt={item.date} />
-                {item.kind === 'video' && (
-                  <span className="play-badge">
-                    <Play size={12} fill="currentColor" />
-                  </span>
-                )}
-              </div>
-              <span className="grid-polaroid-date">{item.date}</span>
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div className="search-empty-pill">
-          No memories matched “{query}”. Try “find Summer”, “April”, or “video”.
-        </div>
-      )}
-    </section>
-  )
-}
-
 function App() {
   const [memories, setMemories] = useState(DEMO_MEMORIES)
   const [activeMonth, setActiveMonth] = useState(null)
@@ -339,12 +296,6 @@ function App() {
 
   const [cameraOn, setCameraOn] = useState(false)
   const [splitMode, setSplitMode] = useState(false)
-  const [searchEditing, setSearchEditing] = useState(false)
-  const [draftQuery, setDraftQuery] = useState('')
-  const [activeQuery, setActiveQuery] = useState('')
-  const [listening, setListening] = useState(false)
-  const inputRef = useRef()
-  const recRef = useRef(null)
 
   const [reducedMotion, setReducedMotion] = useState(() =>
     matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -376,10 +327,6 @@ function App() {
   const months = useMemo(() => [...byMonth.keys()], [byMonth])
   const monthItems = activeMonth ? byMonth.get(activeMonth) ?? [] : []
   const totalSpreads = Math.max(1, Math.ceil(monthItems.length / 2))
-  const searchMatches = useMemo(
-    () => (activeQuery ? filterMemories(memories, activeQuery) : []),
-    [memories, activeQuery],
-  )
   const focusedMemory = focused ? memories.find(m => m.id === focused.id) : null
 
   useEffect(() => {
@@ -398,7 +345,6 @@ function App() {
       ac.abort()
       clearTimeout(closeTimer.current)
       mq.removeEventListener('change', onMq)
-      recRef.current?.stop?.()
     }
   }, [])
 
@@ -411,10 +357,7 @@ function App() {
   function closeFocus(resetAll = false) {
     if (!focused || reducedMotion) {
       setFocused(null)
-      if (resetAll) {
-        setActiveMonth(null)
-        setActiveQuery('')
-      }
+      if (resetAll) setActiveMonth(null)
       return
     }
     if (closing) return
@@ -422,10 +365,7 @@ function App() {
     closeTimer.current = setTimeout(() => {
       setFocused(null)
       setClosing(false)
-      if (resetAll) {
-        setActiveMonth(null)
-        setActiveQuery('')
-      }
+      if (resetAll) setActiveMonth(null)
     }, 260)
   }
 
@@ -433,68 +373,14 @@ function App() {
     clearTimeout(closeTimer.current)
     setClosing(false)
     setFocused(null)
-    setActiveQuery('')
-    setSearchEditing(false)
     setActiveMonth(ym)
     setSpreadIndex(0)
-  }
-
-  function clearSearch() {
-    setActiveQuery('')
-    setDraftQuery('')
-    setSearchEditing(false)
-    setListening(false)
-    recRef.current?.stop?.()
-  }
-
-  function submitSearch(text) {
-    const q = text.trim()
-    if (!q) {
-      clearSearch()
-      return
-    }
-    setActiveMonth(null)
-    setFocused(null)
-    setActiveQuery(q)
-    setDraftQuery(q)
-    setSearchEditing(false)
-  }
-
-  function triggerTalk() {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (SpeechRec && !listening) {
-      try {
-        const rec = new SpeechRec()
-        rec.lang = navigator.language?.startsWith('zh') ? 'zh-CN' : 'en-US'
-        rec.interimResults = true
-        rec.onstart = () => setListening(true)
-        rec.onresult = e => {
-          const text = Array.from(e.results).map(r => r[0].transcript).join('')
-          setDraftQuery(text)
-          if (e.results[0]?.isFinal) submitSearch(text)
-        }
-        rec.onerror = () => {
-          setListening(false)
-          setSearchEditing(true)
-          setTimeout(() => inputRef.current?.focus(), 0)
-        }
-        rec.onend = () => setListening(false)
-        recRef.current = rec
-        rec.start()
-        setSearchEditing(true)
-        return
-      } catch {
-        // Fallback to keyboard input
-      }
-    }
-    setSearchEditing(true)
-    setTimeout(() => inputRef.current?.focus(), 0)
   }
 
   function stepItem(dir) {
     if (closing) return
     if (focused) {
-      const pool = activeQuery ? searchMatches : activeMonth ? monthItems : memories
+      const pool = activeMonth ? monthItems : memories
       if (!pool.length) return
       const cur = pool.findIndex(m => m.id === focused.id)
       const next = (cur + dir + pool.length) % pool.length
@@ -507,19 +393,11 @@ function App() {
 
   useEffect(() => {
     const onKey = e => {
-      if (e.target instanceof HTMLInputElement) {
-        if (e.key === 'Escape') {
-          e.preventDefault()
-          setSearchEditing(false)
-        }
-        return
-      }
       if (e.target instanceof HTMLVideoElement && e.key !== 'Escape') return
-      if (e.key === 'Escape' && (focused || activeMonth || activeQuery)) {
+      if (e.key === 'Escape' && (focused || activeMonth)) {
         e.preventDefault()
         if (focused) closeFocus()
         else if (activeMonth) openMonth(null)
-        else if (activeQuery) clearSearch()
       }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         if (!focused && !activeMonth) return
@@ -535,15 +413,11 @@ function App() {
     if (evt === 'back') {
       if (focused) closeFocus(true)
       else if (activeMonth) openMonth(null)
-      else if (activeQuery) clearSearch()
     } else if (evt === 'click') {
-      // 1. On main 3D tree: pinch clicks hovered card or hovered gift box
-      if (!focused && !activeMonth && !activeQuery) {
+      if (!focused && !activeMonth) {
         ctrlRef.current.clickAtHand?.()
         return
       }
-      // 2. Inside Monthly Notebook (after clicking a gift box):
-      //    Pinching ALWAYS opens/plays the photo or video cleanly, never accidentally closes the book!
       if (activeMonth && !focused) {
         if (pointer) {
           const el = document.elementFromPoint(pointer.x, pointer.y)
@@ -553,7 +427,6 @@ function App() {
             return
           }
         }
-        // Fallback: open left or right page of current spread based on cursor X (or whichever page exists)
         const leftItem = monthItems[spreadIndex * 2]
         const rightItem = monthItems[spreadIndex * 2 + 1]
         const stageEl = document.querySelector('.stage-surface')
@@ -563,20 +436,6 @@ function App() {
         if (chosen) openFocus(chosen)
         return
       }
-      // 3. Inside Search Grid: pinch opens hovered card (or first result)
-      if (activeQuery && !focused) {
-        if (pointer) {
-          const el = document.elementFromPoint(pointer.x, pointer.y)
-          const card = el?.closest?.('.grid-polaroid')
-          if (card instanceof HTMLElement) {
-            card.click()
-            return
-          }
-        }
-        if (searchMatches[0]) openFocus(searchMatches[0])
-        return
-      }
-      // 4. Inside Focused Polaroid Video: pinch toggles play / pause
       if (focused) {
         const vid = document.querySelector('.focus-media video')
         if (vid instanceof HTMLVideoElement) {
@@ -614,61 +473,18 @@ function App() {
     })
   }
 
-  const sceneBlur = Boolean((focused && !closing) || activeQuery)
+  const sceneBlur = Boolean(focused && !closing)
   const sceneHide = Boolean(activeMonth)
 
   const treeStageContent = (
     <div className="stage-surface">
-      {/* Top-Left Editorial Header & Talk Anything */}
+      {/* Top-Left Editorial Header */}
       <header className="top-left-header">
-        <h1 className="title-block" onClick={() => { openMonth(null); clearSearch() }}>
-          <span className="t-sans">i vibecoded a</span>
+        <h1 className="title-block" onClick={() => openMonth(null)}>
+          <span className="t-sans">Bunny’s</span>
           <span className="t-sans">christmas tree</span>
-          <span className="t-serif">from my 2026 stories</span>
+          <span className="t-serif">of 2026 moments</span>
         </h1>
-
-        <div className="talk-area">
-          {searchEditing ? (
-            <form
-              className="talk-form"
-              onSubmit={e => {
-                e.preventDefault()
-                submitSearch(draftQuery)
-              }}
-            >
-              <span className={`crimson-dot ${listening ? 'is-pulsing' : ''}`} />
-              <input
-                ref={inputRef}
-                type="text"
-                className="talk-input"
-                value={draftQuery}
-                placeholder='Try "find Summer", "April", "video"...'
-                onChange={e => setDraftQuery(e.target.value)}
-                onBlur={() => {
-                  if (!draftQuery.trim()) setSearchEditing(false)
-                }}
-              />
-              {draftQuery && (
-                <button type="button" className="mini-clear" onClick={clearSearch} aria-label="清除搜索">
-                  <X size={13} />
-                </button>
-              )}
-            </form>
-          ) : (
-            <div className="talk-row">
-              <button type="button" className="talk-btn" onClick={triggerTalk}>
-                <span className={`crimson-dot ${listening ? 'is-pulsing' : ''}`} />
-                <span>{activeQuery ? `"${activeQuery}"` : 'Talk anything'}</span>
-                {listening && <Mic size={12} className="mic-icon" />}
-              </button>
-              {activeQuery && (
-                <button type="button" className="mini-clear" onClick={clearSearch} aria-label="退出搜索">
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-          )}
-        </div>
       </header>
 
       {/* Top-Right Toolbar (Normal Mode Only) */}
@@ -719,7 +535,7 @@ function App() {
           memories={memories}
           months={months}
           ctrlRef={ctrlRef}
-          paused={Boolean(focused || activeMonth || activeQuery)}
+          paused={Boolean(focused || activeMonth)}
           onPick={openFocus}
           onOpenMonth={openMonth}
           reducedMotion={reducedMotion}
@@ -736,18 +552,6 @@ function App() {
             onSpread={setSpreadIndex}
             onSelect={openFocus}
             onClose={() => openMonth(null)}
-          />
-        </div>
-      )}
-
-      {/* Stage 3: Voice / Text Search Floating 4x2 Polaroid Grid */}
-      {activeQuery && !activeMonth && (
-        <div className={focused ? 'is-dimmed' : ''}>
-          <SearchOverlay
-            query={activeQuery}
-            matches={searchMatches}
-            onSelect={openFocus}
-            onClose={clearSearch}
           />
         </div>
       )}

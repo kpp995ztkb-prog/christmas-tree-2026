@@ -66,7 +66,7 @@ export function interpretHands(handsList, prevPinched = false) {
 
   // Use 3D distance between thumb tip (4) and index tip (8) so turning hand sideways doesn't fake a pinch
   const pinchRatio = dist3D(pointer[4], pointer[8]) / palmScale
-  const pinch = pinchRatio < (prevPinched ? 0.44 : 0.29)
+  const pinch = pinchRatio < (prevPinched ? 0.46 : 0.34)
 
   const indexExt = dist2D(wrist, pointer[8]) > 1.2 * dist2D(wrist, pointer[6])
   const middleExt = dist2D(wrist, pointer[12]) > 1.2 * dist2D(wrist, pointer[10])
@@ -131,13 +131,13 @@ export function stepGestureState(state, hand, now) {
     }
   }
 
-  // 1. Open-hand-first arming (must hold open palm cleanly for 110ms to arm pinch)
+  // 1. Open-hand-first arming (must hold open palm cleanly for 80ms to arm pinch for 3.6s)
   const openPalmStart = hand.openPalm ? (state.openPalmStart ?? now) : null
-  const openConfirmed = openPalmStart !== null && now - openPalmStart >= 110
-  const armedUntil = openConfirmed ? now + 2600 : (state.armedUntil ?? 0)
+  const openConfirmed = openPalmStart !== null && now - openPalmStart >= 80
+  const armedUntil = openConfirmed ? now + 3600 : (state.armedUntil ?? 0)
   const isArmed = now <= armedUntil
 
-  // 2. Stabilized pinch-click: must hold pinch for 110ms + 650ms cooldown
+  // 2. Stabilized pinch-click: hold pinch for 70ms + 550ms cooldown
   const pinchStart = hand.pinch ? (state.pinchStart ?? now) : null
   let pinchFired = hand.pinch ? Boolean(state.pinchFired) : false
   let lastClickAt = state.lastClickAt ?? 0
@@ -147,8 +147,8 @@ export function stepGestureState(state, hand, now) {
     !pinchFired &&
     isArmed &&
     pinchStart !== null &&
-    now - pinchStart >= 110 &&
-    now - lastClickAt >= 650
+    now - pinchStart >= 70 &&
+    now - lastClickAt >= 550
   ) {
     event = 'click'
     pinchFired = true
@@ -255,69 +255,4 @@ export function stepGestureState(state, hand, now) {
     summonDelta,
     event,
   }
-}
-
-const SEASONS = {
-  spring: ['03', '04', '05'],
-  '春': ['03', '04', '05'],
-  '春天': ['03', '04', '05'],
-  summer: ['06', '07', '08'],
-  '夏': ['06', '07', '08'],
-  '夏天': ['06', '07', '08'],
-  autumn: ['09', '10', '11'],
-  fall: ['09', '10', '11'],
-  '秋': ['09', '10', '11'],
-  '秋天': ['09', '10', '11'],
-  winter: ['12', '01', '02'],
-  '冬': ['12', '01', '02'],
-  '冬天': ['12', '01', '02'],
-}
-
-const MONTHS = [
-  ['01', ['january', 'jan', '1月', '一月']],
-  ['02', ['february', 'feb', '2月', '二月']],
-  ['03', ['march', 'mar', '3月', '三月']],
-  ['04', ['april', 'apr', '4月', '四月']],
-  ['05', ['may', '5月', '五月']],
-  ['06', ['june', 'jun', '6月', '六月']],
-  ['07', ['july', 'jul', '7月', '七月']],
-  ['08', ['august', 'aug', '8月', '八月']],
-  ['09', ['september', 'sep', 'sept', '9月', '九月']],
-  ['10', ['october', 'oct', '10月', '十月']],
-  ['11', ['november', 'nov', '11月', '十一月']],
-  ['12', ['december', 'dec', '12月', '十二月']],
-]
-
-export function filterMemories(memories, rawQuery) {
-  const q = (rawQuery || '').trim().toLowerCase()
-  if (!q) return []
-  const cleaned = q.replace(/^(find|show|search|找|查找|搜索|看看)\s*/i, '').trim()
-  if (!cleaned) return memories
-
-  if (/^(video|videos|motion|clip|movie|视频|影片)$/.test(cleaned)) {
-    return memories.filter(m => m.kind === 'video')
-  }
-  if (/^(photo|photos|image|still|照片|图片)$/.test(cleaned)) {
-    return memories.filter(m => m.kind !== 'video')
-  }
-
-  for (const [season, monthList] of Object.entries(SEASONS)) {
-    if (cleaned.includes(season)) {
-      return memories.filter(m => monthList.includes(m.iso.slice(5, 7)))
-    }
-  }
-
-  for (const [monthCode, aliases] of MONTHS) {
-    if (aliases.some(a => cleaned.includes(a))) {
-      return memories.filter(m => m.iso.slice(5, 7) === monthCode)
-    }
-  }
-
-  const tokens = cleaned.split(/\s+/).filter(Boolean)
-  return memories.filter(m => {
-    const text = [m.date, m.iso, decodeURIComponent(m.original || ''), m.kind, ...(m.tags || [])]
-      .join(' ')
-      .toLowerCase()
-    return tokens.every(tok => text.includes(tok))
-  })
 }

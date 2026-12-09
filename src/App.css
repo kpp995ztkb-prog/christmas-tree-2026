@@ -1,9 +1,9 @@
 :root {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
-  color: #111111;
-  background: #f5f5f3;
+  color: #f4f6fc;
+  background: #060d1f;
   -webkit-font-smoothing: antialiased;
-  --crimson: #8e1922;
+  --crimson: #e6a496;
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
 }
@@ -19,7 +19,7 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #f5f5f3;
+  background: #060d1f;
 }
 
 button {
@@ -45,7 +45,7 @@ button:disabled {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 45%, #fafaf8 0%, #f4f4f2 62%, #eaeae6 100%);
+  background: radial-gradient(ellipse at 50% 44%, #122548 0%, #09152e 56%, #040915 100%);
 }
 
 /* Top-Left Editorial Header */
@@ -70,21 +70,23 @@ button:disabled {
 .t-sans {
   font-family: var(--sans);
   font-weight: 800;
-  font-size: clamp(28px, 3.4vw, 50px);
-  line-height: 0.98;
+  font-size: clamp(42px, 5.1vw, 75px);
+  line-height: 0.96;
   letter-spacing: -0.045em;
-  color: #0e0e0e;
+  color: #f8faff;
+  text-shadow: 0 0 18px rgba(215, 232, 255, 0.38), 0 0 42px rgba(160, 200, 255, 0.22);
 }
 
 .t-serif {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(32px, 3.9vw, 56px);
+  font-size: clamp(48px, 5.85vw, 84px);
   line-height: 1.02;
   letter-spacing: -0.01em;
   color: var(--crimson);
-  margin-top: 2px;
+  margin-top: 4px;
+  text-shadow: 0 0 18px rgba(235, 168, 150, 0.42), 0 0 38px rgba(230, 145, 125, 0.22);
 }
 
 /* "• Talk anything" */
@@ -109,12 +111,12 @@ button:disabled {
   padding: 4px 2px;
   font-size: 13px;
   font-weight: 500;
-  color: #2b2b2b;
+  color: rgba(235, 240, 255, 0.8);
   letter-spacing: -0.01em;
 }
 
 .talk-btn:hover {
-  color: #000;
+  color: #ffffff;
 }
 
 .crimson-dot {
@@ -136,14 +138,18 @@ button:disabled {
 
 .talk-input {
   border: 0;
-  border-bottom: 1px solid #c9c9c4;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
   background: transparent;
   outline: none;
   font: inherit;
   font-size: 13px;
-  color: #111;
+  color: #ffffff;
   width: clamp(180px, 24vw, 280px);
   padding: 2px 0;
+}
+
+.talk-input::placeholder {
+  color: rgba(220, 230, 250, 0.45);
 }
 
 .talk-input:focus {
@@ -157,12 +163,12 @@ button:disabled {
   height: 22px;
   border-radius: 50%;
   border: 0;
-  background: rgba(0, 0, 0, 0.06);
-  color: #444;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f0f4ff;
 }
 
 .mini-clear:hover {
-  background: rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.24);
 }
 
 .mic-icon {
@@ -187,17 +193,17 @@ button:disabled {
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(16, 28, 52, 0.65);
   backdrop-filter: blur(10px);
   font-size: 12px;
   font-weight: 500;
-  color: #222;
+  color: #f2f5ff;
   transition: background 0.2s, transform 0.15s;
 }
 
 .cam-toggle-btn:hover {
-  background: #ffffff;
+  background: rgba(28, 46, 82, 0.85);
   transform: translateY(-1px);
 }
 
@@ -317,11 +323,11 @@ button:disabled {
 }
 
 .split-bottom-tree .t-sans {
-  font-size: 20px;
+  font-size: 28px;
 }
 
 .split-bottom-tree .t-serif {
-  font-size: 23px;
+  font-size: 32px;
 }
 
 .split-bottom-tree .talk-area {
@@ -378,14 +384,15 @@ button:disabled {
   transform: translate(-50%, -50%);
   padding: 10px 18px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  background: rgba(14, 26, 52, 0.8);
+  border: 1px solid rgba(255, 236, 190, 0.24);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   font-size: 12px;
-  color: #333;
+  color: #f7f3e8;
   text-align: center;
   pointer-events: none;
   white-space: nowrap;
+  backdrop-filter: blur(10px);
 }
 
 .cam-placeholder {
@@ -441,7 +448,8 @@ button:disabled {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #111111;
+  background: #fff6de;
+  box-shadow: 0 0 10px rgba(255, 232, 170, 0.85);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.18s;
@@ -460,11 +468,11 @@ button:disabled {
   gap: 14px;
   padding: 7px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(14, 24, 46, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(10px);
   font-size: 11px;
-  color: #333;
+  color: rgba(240, 245, 255, 0.88);
   pointer-events: none;
 }
 
@@ -568,13 +576,13 @@ button:disabled {
   font-weight: 800;
   font-size: clamp(24px, 3vw, 38px);
   letter-spacing: -0.02em;
-  color: #0e0e0e;
+  color: #f6f8fd;
 }
 
 .notebook-title p {
   margin: 4px 0 0;
   font-size: 11px;
-  color: #8a8a86;
+  color: rgba(215, 226, 248, 0.65);
 }
 
 .notebook-row {
@@ -831,14 +839,14 @@ button:disabled {
   border: 0;
   background: transparent;
   font-size: 12px;
-  color: #7a7a75;
+  color: rgba(220, 232, 255, 0.72);
   padding: 6px 12px;
   border-radius: 999px;
 }
 
 .nb-back-link:hover {
-  color: #111;
-  background: rgba(0, 0, 0, 0.05);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 /* Search 4x2 Floating Polaroid Grid */
