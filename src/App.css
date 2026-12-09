@@ -238,13 +238,13 @@ button:disabled {
 }
 
 /* =========================================================
-   9:16 Vertical Split-Screen Recording Mode
+   Xiaohongshu 9:16 Unified Vertical Frame (Reference Layout)
    ========================================================= */
-.split-studio-backdrop {
+.xhs-studio-backdrop {
   position: relative;
   width: 100vw;
   height: 100svh;
-  background: #141416;
+  background: #030712;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -252,6 +252,117 @@ button:disabled {
   gap: 10px;
   padding: 10px 16px 12px;
   overflow: hidden;
+}
+
+.xhs-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(88svh, 940px);
+  aspect-ratio: 9 / 16;
+  max-width: 96vw;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* Top-Left Title + Top-Right Floating Camera PiP inside 9:16 Frame */
+.xhs-frame .top-left-header {
+  top: 5.5%;
+  left: 5.5%;
+  max-width: 56%;
+}
+
+.xhs-frame .t-sans {
+  font-size: clamp(22px, 3.05vh, 34px);
+  line-height: 0.96;
+}
+
+.xhs-frame .t-serif {
+  font-size: clamp(25px, 3.45vh, 38px);
+  margin-top: 2px;
+}
+
+.xhs-frame .cam-pip {
+  top: 5.5%;
+  right: 5%;
+  width: 36%;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Monthly 3D Notebook inside 9:16 Frame (matches Reference Screenshot 2) */
+.xhs-frame .notebook-overlay {
+  padding: 28% 22px 15%;
+}
+
+.xhs-frame .notebook-title {
+  margin-bottom: 22px;
+}
+
+.xhs-frame .notebook-title h2 {
+  font-size: clamp(20px, 2.6vh, 28px);
+}
+
+.xhs-frame .notebook-row {
+  gap: 0;
+  width: 100%;
+}
+
+.xhs-frame .nb-arrow {
+  display: none;
+}
+
+.xhs-frame .nb-book {
+  width: 76%;
+  height: auto;
+  aspect-ratio: 1.26 / 1;
+}
+
+.xhs-frame .nb-leaf-left {
+  transform: translateX(calc(var(--d) * -10px)) scaleY(calc(1 - var(--d) * 0.024));
+}
+
+.xhs-frame .nb-leaf-right {
+  transform: translateX(calc(var(--d) * 10px)) scaleY(calc(1 - var(--d) * 0.024));
+}
+
+.xhs-frame .nb-page,
+.xhs-frame .nb-sheet-face {
+  padding: 7px 7px 20px;
+}
+
+.xhs-frame .nb-date {
+  bottom: -16px;
+  font-size: 8px;
+}
+
+/* Focused Tall Polaroid inside 9:16 Frame (matches Screenshot 3) */
+.xhs-frame .focus-backdrop {
+  padding: 23% 18px 14%;
+}
+
+.xhs-frame .focus-frame-wrap {
+  width: min(76%, 340px);
+  display: flex;
+  justify-content: center;
+}
+
+.xhs-frame .focus-polaroid {
+  width: 100%;
+  max-height: 62vh;
+  padding: 10px 10px 0;
+}
+
+.xhs-frame .focus-media img,
+.xhs-frame .focus-media video {
+  max-height: 54vh;
+}
+
+.xhs-frame .summon-prompt {
+  top: 54%;
+  font-size: 11px;
+  padding: 8px 14px;
 }
 
 .split-outer-bar {
@@ -279,94 +390,6 @@ button:disabled {
 
 .split-ctrl-btn:hover {
   background: rgba(255, 255, 255, 0.2);
-}
-
-.split-phone-frame {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: min(86svh, 900px);
-  aspect-ratio: 9 / 16;
-  max-width: 96vw;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 14px;
-  background: #000000;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
-}
-
-.split-top-cam {
-  position: relative;
-  flex: 0 0 34%;
-  width: 100%;
-  background: #1c1b1a;
-  overflow: hidden;
-}
-
-.cam-split-pane {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.split-bottom-tree {
-  position: relative;
-  flex: 1 1 66%;
-  width: 100%;
-  min-height: 0;
-}
-
-/* Compact typography & overlays inside 9:16 bottom pane */
-.split-bottom-tree .top-left-header {
-  top: 16px;
-  left: 16px;
-}
-
-.split-bottom-tree .t-sans {
-  font-size: 28px;
-}
-
-.split-bottom-tree .t-serif {
-  font-size: 32px;
-}
-
-.split-bottom-tree .talk-area {
-  margin-top: 8px;
-}
-
-.split-bottom-tree .talk-btn,
-.split-bottom-tree .talk-input {
-  font-size: 11px;
-}
-
-.split-bottom-tree .notebook-overlay {
-  padding: 72px 10px 16px;
-}
-
-.split-bottom-tree .notebook-title {
-  margin-bottom: 12px;
-}
-
-.split-bottom-tree .notebook-title h2 {
-  font-size: 20px;
-}
-
-.split-bottom-tree .nb-book {
-  width: 82%;
-  height: 48%;
-}
-
-.split-bottom-tree .search-overlay {
-  padding: 86px 12px 16px;
-}
-
-.split-bottom-tree .search-polaroid-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 88%;
-}
-
-.split-bottom-tree .focus-polaroid {
-  width: 78%;
 }
 
 .split-tip {
@@ -659,8 +682,9 @@ button:disabled {
   top: calc(var(--d) * 3px);
   bottom: calc(var(--d) * 3px);
   width: 50%;
-  background: #fafaf8;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+  padding: 6px 6px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.45s cubic-bezier(0.22, 0.72, 0.18, 1);

@@ -295,7 +295,7 @@ function App() {
   const closeTimer = useRef()
 
   const [cameraOn, setCameraOn] = useState(false)
-  const [splitMode, setSplitMode] = useState(false)
+  const [xhsMode, setXhsMode] = useState(true)
 
   const [reducedMotion, setReducedMotion] = useState(() =>
     matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -460,23 +460,10 @@ function App() {
     return () => clearInterval(timer)
   }, [summoningHint])
 
-  function toggleSplitMode() {
-    setSplitMode(prev => {
-      const next = !prev
-      if (next) {
-        setCameraOn(true)
-        ctrlRef.current.buildProgress = 0
-        ctrlRef.current.smoothBuild = 0
-        setSummoningHint(true)
-      }
-      return next
-    })
-  }
-
   const sceneBlur = Boolean(focused && !closing)
   const sceneHide = Boolean(activeMonth)
 
-  const treeStageContent = (
+  const stageContent = (
     <div className="stage-surface">
       {/* Top-Left Editorial Header */}
       <header className="top-left-header">
@@ -487,12 +474,12 @@ function App() {
         </h1>
       </header>
 
-      {/* Top-Right Toolbar (Normal Mode Only) */}
-      {!splitMode && (
+      {/* Top-Right Controls (Fullscreen Mode Only; in 9:16 mode controls live outside the frame) */}
+      {!xhsMode && (
         <div className="top-right-tools">
-          <button type="button" className="cam-toggle-btn" onClick={toggleSplitMode}>
+          <button type="button" className="cam-toggle-btn" onClick={() => setXhsMode(true)}>
             <PanelTop size={15} />
-            <span>9:16 上下分屏</span>
+            <span>9:16 小红书</span>
           </button>
           {!cameraOn && (
             <button type="button" className="cam-toggle-btn" onClick={() => setCameraOn(true)}>
@@ -503,33 +490,22 @@ function App() {
         </div>
       )}
 
-      {!splitMode && (
-        <HandTracker
-          active={cameraOn}
-          splitMode={false}
-          ctrlRef={ctrlRef}
-          onGesture={handleGesture}
-          onClose={() => setCameraOn(false)}
-        />
-      )}
-
-      {/* Subtle Gesture Legend when Camera is Active in Normal Mode */}
-      {cameraOn && !splitMode && (
-        <div className="gesture-legend" aria-label="手势说明">
-          <span>☝️ 画圈：召唤生长</span>
-          <span>✋ 张掌左右移：旋转</span>
-          <span>👉 指尖悬停：卡片弹出</span>
-          <span>👌 先张手再捏合：点击</span>
-        </div>
-      )}
+      {/* Floating Top-Right Webcam PiP (matches the 3 reference screenshots!) */}
+      <HandTracker
+        active={cameraOn}
+        splitMode={false}
+        ctrlRef={ctrlRef}
+        onGesture={handleGesture}
+        onClose={() => setCameraOn(false)}
+      />
 
       {summoningHint && (
         <div className="summon-prompt">
-          ☝️ 伸出食指在空中画圈（或鼠标拖拽画圈），把圣诞树慢慢转出来
+          ☝️ 伸出食指画圈（或鼠标拖拽画圈），转出圣诞树
         </div>
       )}
 
-      {/* Stage 1: Full-Bleed 3D Photo Tree + 12 Frosted Glass Gifts */}
+      {/* Stage 1: 3D Photo Tree + Glowing Star + 12 Frosted Lantern Gifts */}
       <div className={`scene-layer ${sceneHide ? 'is-hidden' : ''} ${sceneBlur ? 'is-blurred' : ''}`}>
         <ChristmasTree3D
           memories={memories}
@@ -556,7 +532,7 @@ function App() {
         </div>
       )}
 
-      {/* Stage 4: Focused Tall Polaroid Card (Photo + Video) */}
+      {/* Stage 3: Focused Tall Polaroid Card (Photo + Video) */}
       {focusedMemory && (
         <section
           className="focus-backdrop"
@@ -583,37 +559,30 @@ function App() {
     </div>
   )
 
-  if (splitMode) {
+  if (xhsMode) {
     return (
-      <main className="split-studio-backdrop">
+      <main className="xhs-studio-backdrop">
         <div className="split-outer-bar">
-          <button type="button" className="split-ctrl-btn" onClick={toggleSplitMode}>
-            <X size={14} />
-            <span>退出分屏</span>
+          <button type="button" className="split-ctrl-btn" onClick={() => setCameraOn(v => !v)}>
+            <Camera size={14} />
+            <span>{cameraOn ? '关闭摄像头' : '开启手势摄像头'}</span>
+          </button>
+          <button type="button" className="split-ctrl-btn" onClick={() => setXhsMode(false)}>
+            <PanelTop size={14} />
+            <span>切换宽屏</span>
           </button>
         </div>
 
-        <div className="split-phone-frame">
-          <div className="split-top-cam">
-            <HandTracker
-              active={cameraOn}
-              splitMode
-              ctrlRef={ctrlRef}
-              onGesture={handleGesture}
-              onClose={() => setCameraOn(false)}
-            />
-          </div>
-          <div className="split-bottom-tree">{treeStageContent}</div>
-        </div>
+        <div className="xhs-frame">{stageContent}</div>
 
         <div className="split-tip">
-          Mac 录屏：按 Shift + ⌘ + 5 框选中间 9:16 画面即可一镜到底直出成片
+          小红书 9:16 竖屏录屏：Shift + ⌘ + 5 框选中间画框即可直出
         </div>
       </main>
     )
   }
 
-  return <main className="gallery-root">{treeStageContent}</main>
+  return <main className="gallery-root">{stageContent}</main>
 }
 
 createRoot(document.getElementById('root')).render(<App />)

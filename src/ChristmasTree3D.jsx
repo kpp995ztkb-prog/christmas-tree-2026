@@ -1049,13 +1049,15 @@ function StudioScene({ memories, months, ctrlRef, dwellBarRef, paused, onPick, o
     treeRotRef.current = treeRef.current.rotation.y
 
     const aspect = size.width / Math.max(1, size.height)
-    const baseDist = aspect < 1 ? 15.8 / Math.max(0.65, aspect) : 13.8
+    const isPortrait = aspect < 0.78
+    const baseDist = isPortrait ? 19.6 : aspect < 1 ? 15.8 / Math.max(0.65, aspect) : 13.8
     const dist = baseDist / ctrl.zoom
+    const lookY = isPortrait ? 0.35 : -0.15
 
     camRef.current.position.x = THREE.MathUtils.damp(camRef.current.position.x, 0, 10, delta)
     camRef.current.position.y = THREE.MathUtils.damp(camRef.current.position.y, Math.sin(ctrl.pitch) * dist, 10, delta)
     camRef.current.position.z = THREE.MathUtils.damp(camRef.current.position.z, Math.cos(ctrl.pitch) * dist, 10, delta)
-    camRef.current.lookAt(0, -0.15, 0)
+    camRef.current.lookAt(0, lookY, 0)
 
     // Hand fingertip hover detection -> pops nearest front-facing card OR highlights nearest gift box!
     if (!paused && ctrl.pointerScreen && ctrl.smoothBuild > 0.85) {
