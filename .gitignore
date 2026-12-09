@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+public/memories/*
+!public/memories/.gitkeep
+public/_cache/
+public/_heic_decoded/
+public/memories.json
