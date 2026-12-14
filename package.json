@@ -1,8 +1,23 @@
 {
-  "name": "gemini-christmas-tree",
-  "private": true,
+  "name": "christmas-tree-2026",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
+  "description": "Interactive 3D photo & video memories Christmas tree with MediaPipe hand-gesture controls, luminous frosted gift boxes, 3D flipbook albums, and a 9:16 vertical recording studio.",
+  "keywords": [
+    "threejs",
+    "react-three-fiber",
+    "mediapipe",
+    "hand-tracking",
+    "christmas-tree",
+    "vibe-coding",
+    "interactive-3d",
+    "memories"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5175",
     "build": "vite build",

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerspectiveCamera, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
-import { buildSpiralCards } from './treeMath.js'
+import { buildSpiralCards } from '../utils/treeMath.js'
 
 const ATLAS_COLS = 10
 const ATLAS_ROWS = 10
@@ -634,6 +634,8 @@ function PhotoSpiralBatch({ cards, texture, ctrlRef, hoveredCardIdxRef, treeRotR
   const dummy = useMemo(() => new THREE.Object3D(), [])
   const popStates = useRef(new Float32Array(cards.length))
 
+  useEffect(() => () => geometry.dispose(), [geometry])
+
   useLayoutEffect(() => {
     popStates.current = new Float32Array(cards.length)
     const uvOffsets = new Float32Array(cards.length * 2)
@@ -645,7 +647,6 @@ function PhotoSpiralBatch({ cards, texture, ctrlRef, hoveredCardIdxRef, treeRotR
     if (meshRef.current) {
       meshRef.current.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.2, 0), 10)
     }
-    return () => geometry.dispose()
   }, [cards, geometry])
 
   // Smoothly animate BOTH spiral summon build-up (0 -> 1) and fingertip 3D card pop-out!
@@ -1050,9 +1051,9 @@ function StudioScene({ memories, months, ctrlRef, dwellBarRef, paused, onPick, o
 
     const aspect = size.width / Math.max(1, size.height)
     const isPortrait = aspect < 0.78
-    const baseDist = isPortrait ? 19.6 : aspect < 1 ? 15.8 / Math.max(0.65, aspect) : 13.8
+    const baseDist = isPortrait ? 20.4 : aspect < 1 ? 15.8 / Math.max(0.65, aspect) : 13.8
     const dist = baseDist / ctrl.zoom
-    const lookY = isPortrait ? 0.35 : -0.15
+    const lookY = isPortrait ? 0.92 : -0.15
 
     camRef.current.position.x = THREE.MathUtils.damp(camRef.current.position.x, 0, 10, delta)
     camRef.current.position.y = THREE.MathUtils.damp(camRef.current.position.y, Math.sin(ctrl.pitch) * dist, 10, delta)
@@ -1134,7 +1135,7 @@ function StudioScene({ memories, months, ctrlRef, dwellBarRef, paused, onPick, o
 
         {batches.map((batch, idx) => (
           <PhotoSpiralBatch
-            key={idx}
+            key={`${memories.length}-${idx}-${batch.length}`}
             cards={batch}
             texture={atlases[idx]}
             ctrlRef={ctrlRef}
