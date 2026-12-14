@@ -1199,8 +1199,8 @@ export function ChristmasTree3D({ ctrlRef, ...props }) {
         const dy = e.clientY - py
         // If in summon mode (< 1), dragging with mouse/touch winds up the tree smoothly!
         if (ctrlRef.current.buildProgress < 1) {
-          ctrlRef.current.buildProgress = Math.min(1, ctrlRef.current.buildProgress + Math.hypot(dx, dy) * 0.0042)
-          ctrlRef.current.summonSpinBoost = 1.35
+          ctrlRef.current.buildProgress = Math.min(1, ctrlRef.current.buildProgress + Math.hypot(dx, dy) * 0.0018)
+          ctrlRef.current.summonSpinBoost = 1.2
         } else {
           ctrlRef.current.dragX += dx * 0.0085
           ctrlRef.current.dragY += dy * 0.0038
