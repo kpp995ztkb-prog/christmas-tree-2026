@@ -236,9 +236,15 @@ export default function App() {
       />
 
       {summoningHint && (
-        <div className="summon-prompt">
-          ☝️ 伸出食指画圈（或鼠标拖拽画圈），转出圣诞树
-        </div>
+        <button
+          type="button"
+          className="summon-prompt"
+          onClick={() => {
+            ctrlRef.current.autoSummon = true
+          }}
+        >
+          ☝️ 画圈或拖拽转出圣诞树 · 点此直接召唤
+        </button>
       )}
 
       <div className={`scene-layer ${sceneHide ? 'is-hidden' : ''} ${sceneBlur ? 'is-blurred' : ''}`}>

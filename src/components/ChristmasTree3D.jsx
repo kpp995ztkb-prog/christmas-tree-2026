@@ -1023,6 +1023,13 @@ function StudioScene({ memories, months, ctrlRef, dwellBarRef, paused, onPick, o
   useFrame((_, delta) => {
     const ctrl = ctrlRef.current
 
+    // Support smooth auto-summon when user clicks the prompt pill
+    if (ctrl.autoSummon && ctrl.buildProgress < 1) {
+      ctrl.buildProgress = Math.min(1, ctrl.buildProgress + delta * 0.36)
+      ctrl.summonSpinBoost = 1.4
+      if (ctrl.buildProgress >= 1) ctrl.autoSummon = false
+    }
+
     // Smoothly interpolate spiral summon build progress (0 -> 1)
     ctrl.smoothBuild = THREE.MathUtils.damp(ctrl.smoothBuild ?? 1, ctrl.buildProgress ?? 1, 6, delta)
     if (shadowRef.current) {
@@ -1190,10 +1197,10 @@ export function ChristmasTree3D({ ctrlRef, ...props }) {
         const [px, py] = dragRef.current
         const dx = e.clientX - px
         const dy = e.clientY - py
-        // If in summon mode (< 1), dragging with mouse also winds up the tree!
+        // If in summon mode (< 1), dragging with mouse/touch winds up the tree smoothly!
         if (ctrlRef.current.buildProgress < 1) {
-          ctrlRef.current.buildProgress = Math.min(1, ctrlRef.current.buildProgress + Math.hypot(dx, dy) * 0.0018)
-          ctrlRef.current.summonSpinBoost = 1.2
+          ctrlRef.current.buildProgress = Math.min(1, ctrlRef.current.buildProgress + Math.hypot(dx, dy) * 0.0042)
+          ctrlRef.current.summonSpinBoost = 1.35
         } else {
           ctrlRef.current.dragX += dx * 0.0085
           ctrlRef.current.dragY += dy * 0.0038

@@ -226,8 +226,8 @@ export function stepGestureState(state, hand, now) {
         let dAngle = Math.atan2(p2.y - cy, p2.x - cx) - Math.atan2(p1.y - cy, p1.x - cx)
         if (dAngle > Math.PI) dAngle -= Math.PI * 2
         if (dAngle < -Math.PI) dAngle += Math.PI * 2
-        if (Math.abs(dAngle) > 0.04 && Math.abs(dAngle) < 1.2) {
-          summonDelta = Math.abs(dAngle) / (Math.PI * 4.2)
+        if (Math.abs(dAngle) > 0.03 && Math.abs(dAngle) < 1.4) {
+          summonDelta = Math.abs(dAngle) / (Math.PI * 2.2) // ~1.1 circles completes full tree!
         }
       }
     }
