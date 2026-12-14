@@ -1,5 +1,6 @@
 # 🎄 Christmas Tree 2026 · 3D 交互式年度回忆录
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-在线体验-e6a496?style=flat&logo=githubpages&logoColor=white)](https://kpp995ztkb-prog.github.io/christmas-tree-2026/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Three.js](https://img.shields.io/badge/Three.js-R3F-000000?logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-Hand_Tracking-0097A7)](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker)
